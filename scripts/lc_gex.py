@@ -37,7 +37,7 @@ UA = {
 URLS = ["http://www.gfex.com.cn/u/interfacesWebTiDayQuotes/loadList",
         "https://www.gfex.com.cn/u/interfacesWebTiDayQuotes/loadList"]
 TRADE_TYPE = {"fut": "0", "opt": "1"}
-NET = {"fail": 0}
+NET = {"fail": 0, "variety": None}
 # 已知會影響到期日推算的大陸休市日，可在 data/holidays.json 追加（["2027-02-08", ...]）
 HOLIDAYS = set()
 class _Log(list):
@@ -51,37 +51,54 @@ DEBUG = _Log()
 
 
 # ---------------- download ----------------
+def post_limited(sess, url, body, limit=45):
+    """POST 並限制整體時間：廣期所的期權回應約 1 MB，偶爾會傳到一半卡住幾分鐘才斷線，超過 limit 秒就放棄重試"""
+    t0 = time.time()
+    with sess.post(url, data=body, headers=UA, timeout=(8, 20), stream=True) as r:
+        buf = bytearray()
+        for chunk in r.iter_content(65536):
+            buf.extend(chunk)
+            if time.time() - t0 > limit:
+                raise TimeoutError(f"超過 {limit} 秒仍未傳完（已收 {len(buf)} bytes）")
+        return r.status_code, bytes(buf), time.time() - t0
+
+
 def fetch(kind, d, sess):
     """回傳當日行情的 JSON 文字（含碳酸鋰資料才算成功），否則回傳空字串"""
-    body = {"trade_date": d.strftime("%Y%m%d"), "trade_type": TRADE_TYPE[kind]}
-    if NET["fail"] >= 6:  # 連線一直失敗（被擋或逾時）就不再逐日重試，免得整個工作卡一個多小時
+    if NET["fail"] >= 8:  # 連線一直失敗（被擋或逾時）就不再逐日重試，免得整個工作卡很久
         return ""
-    for url in URLS:
-        for attempt in range(2):
-            try:
-                t0 = time.time()
-                r = sess.post(url, data=body, headers=UA, timeout=(8, 20))
-                DEBUG.append(f"{kind} {url} {body['trade_date']} -> {r.status_code} {len(r.content)} bytes {time.time() - t0:.1f}s {r.text[:120]!r}")
-                if r.status_code != 200:
-                    NET["fail"] += 1
-                    if NET["fail"] >= 6:
-                        return ""
-                    time.sleep(2)
-                    continue
-                txt = r.content.decode("utf-8", "replace")
-                recs = records(txt)
-                if recs:
-                    NET["fail"] = 0
-                    sample(kind, txt, recs)
-                    return txt
-                DEBUG.append(f"{kind} {body['trade_date']} 無碳酸鋰資料：{txt[:160]!r}")
-                break
-            except Exception as e:  # noqa: BLE001
+    day = d.strftime("%Y%m%d")
+    for attempt in range(4):
+        url = URLS[0] if attempt < 3 else URLS[1]
+        body = {"trade_date": day, "trade_type": TRADE_TYPE[kind]}
+        if NET["variety"] is not False:
+            body["variety"] = "lc"  # 先試著只要碳酸鋰；介面不認這個參數時會回全部品種，照樣能用
+        try:
+            code, raw, sec = post_limited(sess, url, body)
+            txt = raw.decode("utf-8", "replace")
+            if code != 200:
                 NET["fail"] += 1
-                DEBUG.append(f"{kind} {url} error {type(e).__name__} {str(e)[:160]}")
-                if NET["fail"] >= 6:
-                    return ""
+                DEBUG.append(f"{kind} {day} -> {code} {len(raw)} bytes {sec:.1f}s {txt[:100]!r}")
                 time.sleep(2)
+                continue
+            recs = records(txt)
+            DEBUG.append(f"{kind} {day} -> 200 {len(raw)} bytes {sec:.1f}s lc={len(recs)}{' variety=lc' if 'variety' in body else ''}")
+            if recs:
+                NET["fail"] = 0
+                if "variety" in body and NET["variety"] is None:
+                    NET["variety"] = True
+                sample(kind, txt, recs)
+                return txt
+            if "variety" in body and NET["variety"] is None:
+                NET["variety"] = False  # 帶品種參數拿不到資料：之後都不帶，這一天馬上重抓
+                continue
+            return ""  # 介面正常但當天沒有碳酸鋰資料（休市或尚未公布）
+        except Exception as e:  # noqa: BLE001
+            NET["fail"] += 1
+            DEBUG.append(f"{kind} {day} error {type(e).__name__} {str(e)[:140]}")
+            if NET["fail"] >= 8:
+                return ""
+            time.sleep(2)
     return ""
 
 
