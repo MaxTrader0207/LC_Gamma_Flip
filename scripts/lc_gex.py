@@ -40,7 +40,14 @@ TRADE_TYPE = {"fut": "0", "opt": "1"}
 NET = {"fail": 0}
 # 已知會影響到期日推算的大陸休市日，可在 data/holidays.json 追加（["2027-02-08", ...]）
 HOLIDAYS = set()
-DEBUG = []
+class _Log(list):
+    """除錯紀錄：同時印到工作流程的執行紀錄，方便即時看連線狀況"""
+    def append(self, x):
+        print("[fetch]", x, flush=True)
+        super().append(x)
+
+
+DEBUG = _Log()
 
 
 # ---------------- download ----------------
@@ -52,15 +59,19 @@ def fetch(kind, d, sess):
     for url in URLS:
         for attempt in range(2):
             try:
+                t0 = time.time()
                 r = sess.post(url, data=body, headers=UA, timeout=(8, 20))
-                NET["fail"] = 0
-                DEBUG.append(f"{kind} {url} {body['trade_date']} -> {r.status_code} {len(r.content)}")
+                DEBUG.append(f"{kind} {url} {body['trade_date']} -> {r.status_code} {len(r.content)} bytes {time.time() - t0:.1f}s {r.text[:120]!r}")
                 if r.status_code != 200:
+                    NET["fail"] += 1
+                    if NET["fail"] >= 6:
+                        return ""
                     time.sleep(2)
                     continue
                 txt = r.content.decode("utf-8", "replace")
                 recs = records(txt)
                 if recs:
+                    NET["fail"] = 0
                     sample(kind, txt, recs)
                     return txt
                 DEBUG.append(f"{kind} {body['trade_date']} 無碳酸鋰資料：{txt[:160]!r}")
