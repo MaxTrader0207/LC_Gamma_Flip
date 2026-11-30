@@ -1483,7 +1483,7 @@ const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener&&mq.addE
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 /* ---------- auto data: artifact db → ./data/*.json (GitHub Pages) → demo ---------- */
 let mode="demo",latestSnap=null;
-const MOBILE_ARTIFACT="";
+const MOBILE_ARTIFACT="https://claude.ai/artifact/NkCAEiv1enoskB6GGcN1dU";
 function applySnapshot(snap,origin){
   if(!snap||!Array.isArray(snap.rows)||!snap.rows.length)return false;
   latestSnap=snap;
