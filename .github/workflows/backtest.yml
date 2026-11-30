@@ -1,0 +1,66 @@
+name: LC Gamma Flip 長期回測
+# 每月自動重跑，也可手動執行：逐日下載廣期所期貨／期權日行情，計算 Gamma Flip 並回測各規則，結果寫到 backtest/（不影響儀表板資料）
+
+on:
+  schedule:
+    # 每月 5 日台北 09:30 自動重跑（GitHub 排程可能延遲數小時，月度工作不受影響）
+    - cron: "30 1 5 * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "往回抓幾個日曆天（上限為 2023-07-24 碳酸鋰期權上市日）"
+        default: "2600"
+      resume:
+        description: "保留既有 backtest/daily.json，只補缺的日子（yes/no）"
+        default: "yes"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: lc-data
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 下載與計算
+        run: |
+          R=""
+          if [ "${{ github.event.inputs.resume || 'yes' }}" = "yes" ]; then R="--resume"; fi
+          python scripts/lc_bt.py --days "${{ github.event.inputs.days || '2600' }}" $R
+      - name: 回測分析
+        run: |
+          if [ -f scripts/lc_analyze.py ]; then python scripts/lc_analyze.py; fi
+      - name: 提交結果
+        if: always()
+        run: |
+          git config user.name "lc-bot"
+          git config user.email "lc-bot@users.noreply.github.com"
+          git add backtest
+          git commit -m "backtest: LC $(TZ=Asia/Taipei date +%F)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q -X theirs && git push && exit 0; sleep 5; done
+          exit 1
+      - name: 失敗時開 Issue 通知（成功時自動關閉）
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ job.status }}
+        run: |
+          R=${{ github.repository }}
+          T="自動執行失敗：${{ github.workflow }}"
+          N=$(gh issue list -R "$R" --state open --search "\"$T\" in:title" --json number --jq '.[0].number' || true)
+          B="執行紀錄：${{ github.server_url }}/$R/actions/runs/${{ github.run_id }}（台北 $(TZ=Asia/Taipei date '+%F %T')）"
+          if [ "$STATUS" = "success" ]; then
+            if [ -n "$N" ]; then gh issue close "$N" -R "$R" -c "已恢復正常。$B"; fi
+          else
+            if [ -n "$N" ]; then gh issue comment "$N" -R "$R" -b "再次失敗。$B"; else gh issue create -R "$R" -t "$T" -b "$B"; fi
+          fi
