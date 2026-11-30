@@ -844,7 +844,7 @@ function healthHtml(tradeDate,hc,nowMs){
   if(tradeDate<ex)out.push(`<b>資料尚未更新</b>：目前顯示 ${tradeDate}，最新交易日應為 ${ex}。可能是廣期所延遲公布、大陸休市日表未更新，或自動更新失敗（GitHub Actions 失敗時會在 repo 開 Issue 通知）。`);
   if(hc){const bad=[];
     if(hc.rows<100)bad.push(`期權資料只有 ${hc.rows} 筆`);
-    if(hc.iv!=null&&hc.iv<0.5)bad.push("交易所 IV 缺漏較多，改用結算價反推");
+    /* 廣期所日行情不提供隱含波動率，一律由結算價反推，不算資料缺漏 */
     if(hc.atr===false)bad.push("ATR 缺漏");
     if(bad.length)out.push(`<b>資料不完整</b>：${bad.join("；")}。`);}
   return out.join("<br>");
