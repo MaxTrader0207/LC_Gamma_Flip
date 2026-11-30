@@ -67,6 +67,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=1400)
     ap.add_argument("--resume", action="store_true", help="保留既有 backtest/daily.json，只補缺的日子")
+    ap.add_argument("--minutes", type=float, default=0, help="最多跑幾分鐘（0 表示不限）；時間到就存檔結束，下次用 --resume 接著補")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, "daily.json")
@@ -83,6 +84,12 @@ def main():
     got = 0
     t0 = time.time()
     while d <= today:
+        if a.minutes and time.time() - t0 > a.minutes * 60:
+            print("時間到，先存檔；尚未補完，停在", d, flush=True)
+            break
+        if pg.NET["fail"] >= 8:
+            print("連線連續失敗，先存檔；停在", d, flush=True)
+            break
         if d.weekday() < 5 and d.isoformat() not in have:
             fut_txt = pg.fetch("fut", d, sess)
             if fut_txt:
@@ -99,7 +106,7 @@ def main():
                         except Exception as e:  # noqa: BLE001
                             print("計算失敗", d, e, flush=True)
             time.sleep(0.6)
-            if got and got % 50 == 0:
+            if got and got % 20 == 0:
                 print(d, "累計", len(have), "天", f"{time.time() - t0:.0f}s", flush=True)
                 json.dump(sorted(have.values(), key=lambda r: r["date"]), open(path, "w", encoding="utf-8"),
                           ensure_ascii=False, separators=(",", ":"))

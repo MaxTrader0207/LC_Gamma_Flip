@@ -36,7 +36,7 @@ jobs:
         run: |
           R=""
           if [ "${{ github.event.inputs.resume || 'yes' }}" = "yes" ]; then R="--resume"; fi
-          python scripts/lc_bt.py --days "${{ github.event.inputs.days || '2600' }}" $R
+          python scripts/lc_bt.py --days "${{ github.event.inputs.days || '2600' }}" --minutes 200 $R
       - name: 回測分析
         run: |
           if [ -f scripts/lc_analyze.py ]; then python scripts/lc_analyze.py; fi
