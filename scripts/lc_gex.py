@@ -37,6 +37,7 @@ UA = {
 URLS = ["http://www.gfex.com.cn/u/interfacesWebTiDayQuotes/loadList",
         "https://www.gfex.com.cn/u/interfacesWebTiDayQuotes/loadList"]
 TRADE_TYPE = {"fut": "0", "opt": "1"}
+NET = {"fail": 0}
 # 已知會影響到期日推算的大陸休市日，可在 data/holidays.json 追加（["2027-02-08", ...]）
 HOLIDAYS = set()
 DEBUG = []
@@ -46,10 +47,13 @@ DEBUG = []
 def fetch(kind, d, sess):
     """回傳當日行情的 JSON 文字（含碳酸鋰資料才算成功），否則回傳空字串"""
     body = {"trade_date": d.strftime("%Y%m%d"), "trade_type": TRADE_TYPE[kind]}
+    if NET["fail"] >= 6:  # 連線一直失敗（被擋或逾時）就不再逐日重試，免得整個工作卡一個多小時
+        return ""
     for url in URLS:
         for attempt in range(2):
             try:
-                r = sess.post(url, data=body, headers=UA, timeout=30)
+                r = sess.post(url, data=body, headers=UA, timeout=(8, 20))
+                NET["fail"] = 0
                 DEBUG.append(f"{kind} {url} {body['trade_date']} -> {r.status_code} {len(r.content)}")
                 if r.status_code != 200:
                     time.sleep(2)
@@ -62,8 +66,11 @@ def fetch(kind, d, sess):
                 DEBUG.append(f"{kind} {body['trade_date']} 無碳酸鋰資料：{txt[:160]!r}")
                 break
             except Exception as e:  # noqa: BLE001
-                DEBUG.append(f"{kind} {url} error {e}")
-                time.sleep(3)
+                NET["fail"] += 1
+                DEBUG.append(f"{kind} {url} error {type(e).__name__} {str(e)[:160]}")
+                if NET["fail"] >= 6:
+                    return ""
+                time.sleep(2)
     return ""
 
 
