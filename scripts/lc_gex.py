@@ -486,10 +486,12 @@ def main():
             if i >= 5 and it.get("atr5") and seq[i - 5].get("atr5"):
                 it["expand"] = it["atr5"] / it["F"] > seq[i - 5]["atr5"] / seq[i - 5]["F"]
         recent = {d.isoformat() for d, _, _ in days}
+        # 每日歷史剛開始累積時天數不夠算 30/60/100 日均線：用長期回測的日報酬把前面的日子補上（只用來串接主力連續價格）
+        pre = [{"date": d, "ret": rets[d], "close": None} for d in sorted(rets) if seq and d < seq[0]["date"]][-200:]
         for i, it in enumerate(seq):
             if it["date"] in recent:
-                it["maBreaks"] = lc_live.ma_status(lc_live.adj_prices(seq[:i + 1]))["breaks"]
-        latest["btSignal"] = lc_live.attach_signal(latest, seq)
+                it["maBreaks"] = lc_live.ma_status(lc_live.adj_prices(pre + seq[:i + 1]))["breaks"]
+        latest["btSignal"] = lc_live.attach_signal(latest, seq, pre)
         sig = (latest["btSignal"] or {}).get("stats") or {}
         tiers = [{"name": t["name"], "k": t["k"]} for t in (sig.get("_strategy") or {}).get("tiers", [])]
         if sig.get("_model") and tiers:

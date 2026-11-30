@@ -90,7 +90,7 @@ def vol_status(past):
             "skew": cur.get("skew"), "skewPct": round(pct, 3) if pct is not None else None}
 
 
-def attach_signal(latest, seq):
+def attach_signal(latest, seq, pre=None):
     path = os.path.join(ROOT, "backtest", "signal.json")
     if not os.path.exists(path):
         return None
@@ -104,7 +104,7 @@ def attach_signal(latest, seq):
         expand = past[-1]["atr5"] / past[-1]["F"] > past[-6]["atr5"] / past[-6]["F"]
     return {"bucket": b, "label": "紅燈｜Flip 之下（負 Gamma）" if b == "red" else "綠燈｜Flip 之上（正 Gamma）",
             "flip": s["flip"], "gex": s["gex"], "expand": expand, "ret": past[-1].get("ret") if past else None,
-            "ma": ma_status(adj_prices(past)), "maSrc": "LC 主力連續", "vol": vol_status(past), "stats": table}
+            "ma": ma_status(adj_prices((pre or []) + past)), "maSrc": "LC 主力連續", "vol": vol_status(past), "stats": table}
 
 
 # ---------------- 模擬帳本 ----------------

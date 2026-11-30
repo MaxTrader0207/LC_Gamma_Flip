@@ -1310,9 +1310,9 @@ function deskHtml(M,opt){
   const lightTxt=x=>x==="red"?"紅燈":"綠燈";
   const rtag=rs=>rs.st?`<span class="dk-ok ${rs.bad?"bad":rs.warn?"n":"y"}">${rs.st}</span>`:"";
 
-  const hc=M.health,q=hc&&hc.iv!=null?Math.round(hc.iv*100):null,hOk=!hc||(hc.rows>=50&&(hc.iv==null||hc.iv>=0.5)&&hc.atr!==false);
+  const hc=M.health,q=hc&&hc.iv!=null?Math.round(hc.iv*100):null,hOk=!hc||(hc.rows>=50&&hc.atr!==false);
   const top=`<header class="dk-top"><div class="dk-title"><span>LC Gamma Flip</span><small>碳酸鋰｜每日交易台</small></div>
-<div class="dk-chips"><span class="dk-chip">資料日 <b>${M.dataDay}</b>日盤結算</span><span class="dk-chip">適用交易日 <b>${M.nextDay}</b></span><span class="dk-chip ${hOk?"ok":"warn"}">${hOk?"資料正常":"資料不完整"}${q!=null?` · 隱含波動覆蓋 ${q}%`:""}</span>
+<div class="dk-chips"><span class="dk-chip">資料日 <b>${M.dataDay}</b>日盤結算</span><span class="dk-chip">適用交易日 <b>${M.nextDay}</b></span><span class="dk-chip ${hOk?"ok":"warn"}">${hOk?"資料正常":"資料不完整"}</span>
 <button type="button" class="dk-btn" data-dk="size">部位設定</button></div></header>
 <form class="dk-size" data-dk="sizeform" hidden><label>資金（元）<input name="cap" type="number" min="0" step="10000" inputmode="numeric" value="${cfg?cfg.cap:""}"></label>
 <label>可承受最大回撤 %<input name="dd" type="number" min="1" max="50" step="1" value="${cfg?cfg.dd:10}"></label>
