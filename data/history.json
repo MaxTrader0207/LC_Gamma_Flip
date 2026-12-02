@@ -619,11 +619,11 @@
 "high": 93080.0,
 "low": 88900.0,
 "close": 91520.0,
-"tr": 4280.0,
-"ret": -1.781,
+"tr": 4180.0,
 "iv30": 0.5378,
 "skew": null,
-"atr5": 4340.0,
+"ret": -1.781,
+"atr5": 4320.0,
 "expand": false,
 "maBreaks": []
 },
@@ -655,7 +655,7 @@
 "ret": -0.022,
 "iv30": 0.5558,
 "skew": null,
-"atr5": 4308.0,
+"atr5": 4288.0,
 "expand": true,
 "maBreaks": []
 },
@@ -687,7 +687,7 @@
 "ret": -1.596,
 "iv30": 0.5857,
 "skew": null,
-"atr5": 4648.0,
+"atr5": 4628.0,
 "expand": true,
 "maBreaks": []
 },
@@ -719,7 +719,7 @@
 "ret": 0.511,
 "iv30": 0.6363,
 "skew": null,
-"atr5": 4500.0,
+"atr5": 4480.0,
 "expand": true,
 "maBreaks": []
 },
@@ -751,7 +751,7 @@
 "ret": -1.724,
 "iv30": 0.5706,
 "skew": null,
-"atr5": 3916.0,
+"atr5": 3896.0,
 "expand": false,
 "maBreaks": []
 },
@@ -916,5 +916,5 @@
 "maBreaks": []
 }
 ],
-"updatedAt": "2026-12-01T18:38:05+08:00"
+"updatedAt": "2026-12-02T14:10:53+08:00"
 }
