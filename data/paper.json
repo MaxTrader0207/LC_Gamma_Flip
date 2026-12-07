@@ -261,13 +261,16 @@
 "F": 83540.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 84000.0,
 "pc": 3160.0,
 "Kp": 84000.0,
 "pp": 3620.0,
-"debit": 6780.0
+"debit": 6780.0,
+"S": 85300.0,
+"approx": false,
+"pnl": -5482.0
 },
 {
 "date": "2026-11-30",
@@ -350,12 +353,15 @@
 "tier": "標準",
 "k": 2.5,
 "dist": 17168,
-"status": "open",
+"status": "closed",
 "Kc": 104000.0,
 "pc": 10.0,
 "Kp": 69000.0,
 "pp": 10.0,
-"credit": 20.0
+"credit": 20.0,
+"S": 85300.0,
+"approx": false,
+"pnl": 18.0
 },
 {
 "date": "2026-12-03",
@@ -368,12 +374,15 @@
 "tier": "保守",
 "k": 3.0,
 "dist": 18676,
-"status": "open",
+"status": "closed",
 "Kc": 108000.0,
 "pc": 10.0,
 "Kp": 70000.0,
 "pp": 10.0,
-"credit": 20.0
+"credit": 20.0,
+"S": 85300.0,
+"approx": false,
+"pnl": 18.0
 },
 {
 "date": "2026-12-03",
@@ -386,12 +395,15 @@
 "tier": "標準",
 "k": 2.5,
 "dist": 15563,
-"status": "open",
+"status": "closed",
 "Kc": 106000.0,
 "pc": 10.0,
 "Kp": 73000.0,
 "pp": 10.0,
-"credit": 20.0
+"credit": 20.0,
+"S": 85300.0,
+"approx": false,
+"pnl": 18.0
 },
 {
 "date": "2026-12-04",
@@ -404,12 +416,15 @@
 "tier": "保守",
 "k": 3.0,
 "dist": 12599,
-"status": "open",
+"status": "closed",
 "Kc": 99000.0,
 "pc": 10.0,
 "Kp": 73000.0,
 "pp": 10.0,
-"credit": 20.0
+"credit": 20.0,
+"S": 85300.0,
+"approx": false,
+"pnl": 18.0
 },
 {
 "date": "2026-12-04",
@@ -422,12 +437,43 @@
 "tier": "標準",
 "k": 2.5,
 "dist": 10499,
-"status": "open",
+"status": "closed",
 "Kc": 97000.0,
 "pc": 10.0,
 "Kp": 75000.0,
 "pp": 10.0,
-"credit": 20.0
+"credit": 20.0,
+"S": 85300.0,
+"approx": false,
+"pnl": 18.0
+},
+{
+"date": "2026-12-07",
+"und": "LC2702",
+"code": "LC2702",
+"exp": "2027-01-08",
+"n": 24,
+"F": 84240.0,
+"light": "green",
+"tier": "保守",
+"k": 3.0,
+"dist": 60513,
+"status": "skip",
+"reason": "超出報價範圍"
+},
+{
+"date": "2026-12-07",
+"und": "LC2702",
+"code": "LC2702",
+"exp": "2027-01-08",
+"n": 24,
+"F": 84240.0,
+"light": "green",
+"tier": "標準",
+"k": 2.5,
+"dist": 50427,
+"status": "skip",
+"reason": "超出報價範圍"
 }
 ],
 "start": "2026-11-17"

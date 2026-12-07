@@ -748,9 +748,9 @@
 "low": 88600.0,
 "close": 88940.0,
 "tr": 3540.0,
-"ret": -1.724,
 "iv30": 0.5706,
 "skew": null,
+"ret": -1.724,
 "atr5": 3896.0,
 "expand": false,
 "maBreaks": []
@@ -1010,7 +1010,39 @@
 "atr5": 4264.0,
 "expand": false,
 "maBreaks": []
+},
+{
+"date": "2026-12-07",
+"F": 83700.0,
+"main": "LC2705",
+"naive_gex": 638.7,
+"naive_flip": 81452.8,
+"naive_flipN1": 83686.2,
+"naive_gexN1": 3.35,
+"naive_flipN2": null,
+"naive_gexN2": -11.28,
+"naive_flipM": null,
+"naive_gexM": 646.63,
+"short_gex": -8076.97,
+"short_flip": null,
+"short_flipN1": null,
+"short_gexN1": -4416.59,
+"short_flipN2": null,
+"short_gexN2": -31.35,
+"short_flipM": null,
+"short_gexM": -3629.03,
+"open": 85300.0,
+"high": 85300.0,
+"low": 82740.0,
+"close": 83260.0,
+"tr": 2560.0,
+"ret": -0.454,
+"iv30": 0.4604,
+"skew": null,
+"atr5": 4236.0,
+"expand": false,
+"maBreaks": []
 }
 ],
-"updatedAt": "2026-12-05T03:03:42+08:00"
+"updatedAt": "2026-12-08T06:06:01+08:00"
 }
