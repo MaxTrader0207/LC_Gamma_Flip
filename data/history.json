@@ -1554,7 +1554,39 @@
 "atr5": 2832.0,
 "expand": false,
 "maBreaks": []
+},
+{
+"date": "2026-12-30",
+"F": 85660.0,
+"main": "LC2705",
+"naive_gex": 5027.48,
+"naive_flip": 84707.1,
+"naive_flipN1": 84641.6,
+"naive_gexN1": 5234.27,
+"naive_flipN2": null,
+"naive_gexN2": -413.94,
+"naive_flipM": 83085.6,
+"naive_gexM": 207.14,
+"short_gex": -42409.28,
+"short_flip": null,
+"short_flipN1": null,
+"short_gexN1": -34787.2,
+"short_flipN2": null,
+"short_gexN2": -2150.54,
+"short_flipM": null,
+"short_gexM": -5471.54,
+"open": 86000.0,
+"high": 87240.0,
+"low": 84280.0,
+"close": 85580.0,
+"tr": 2960.0,
+"ret": 1.422,
+"iv30": 0.473,
+"skew": null,
+"atr5": 3028.0,
+"expand": true,
+"maBreaks": []
 }
 ],
-"updatedAt": "2026-12-30T01:59:38+08:00"
+"updatedAt": "2026-12-30T18:39:50+08:00"
 }
